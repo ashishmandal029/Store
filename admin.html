@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Admin — OURIN Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="store-style.css">
+<style>
+body { cursor: auto; }
+#cursor, #cursor-ring { display: none; }
+
+/* ── LOGIN GATE ── */
+.lock-wrap {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 2; padding: 20px;
+}
+.lock-card {
+  width: 100%; max-width: 360px;
+  background: var(--card); border: 1px solid var(--border);
+  padding: 32px 28px; text-align: center;
+}
+.lock-icon { font-size: 36px; margin-bottom: 12px; }
+.lock-title {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px;
+  margin-bottom: 6px; letter-spacing: 1px;
+}
+.lock-sub {
+  font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted);
+  margin-bottom: 22px; letter-spacing: 1px;
+}
+.lock-card input {
+  width: 100%; background: rgba(0,255,136,0.03);
+  border: 1px solid var(--border); color: var(--text);
+  font-family: 'Space Mono', monospace; font-size: 14px;
+  padding: 12px 14px; outline: none; text-align: center;
+  letter-spacing: 4px; margin-bottom: 14px;
+}
+.lock-card input:focus { border-color: rgba(0,255,136,0.4); }
+.lock-btn {
+  width: 100%; background: linear-gradient(90deg, var(--green), var(--green2));
+  color: var(--bg); font-family: 'Space Mono', monospace; font-weight: 700;
+  font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+  padding: 13px; border: none; cursor: pointer;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+}
+.lock-error {
+  font-family: 'Space Mono', monospace; font-size: 11px; color: var(--red);
+  margin-top: 12px; min-height: 16px;
+}
+.lock-back { display: inline-block; margin-top: 18px; font-size: 11px; color: var(--muted); text-decoration: none; font-family: 'Space Mono', monospace; }
+.lock-back:hover { color: var(--green); }
+
+/* ── ADMIN PAGE ── */
+.admin-wrap { display: none; }
+.admin-wrap.show { display: block; }
+
+.admin-topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(3,5,8,0.97);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.admin-back {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px; color: var(--green);
+  border: 1px solid rgba(0,255,136,0.25);
+  background: rgba(0,255,136,0.06);
+  padding: 8px 14px; cursor: pointer;
+  letter-spacing: 1px; text-decoration: none;
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+}
+.admin-logout {
+  font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted);
+  border: 1px solid var(--border); background: transparent;
+  padding: 8px 14px; cursor: pointer; letter-spacing: 1px;
+}
+.admin-logout:hover { color: var(--red); border-color: var(--red); }
+.admin-title {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px;
+  color: var(--text);
+}
+.admin-body { max-width: 1100px; margin: 0 auto; padding: 24px 20px 80px; }
+.admin-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.admin-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 20px;
+}
+.admin-card h3 {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  color: var(--green); letter-spacing: 1px; text-transform: uppercase;
+  margin-bottom: 16px; font-size: 12px;
+}
+.admin-field { margin-bottom: 14px; }
+.admin-field label {
+  display: block; font-family: 'Space Mono', monospace;
+  font-size: 10px; color: var(--muted); letter-spacing: 1.5px;
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.admin-field input, .admin-field select, .admin-field textarea {
+  width: 100%;
+  background: rgba(0,255,136,0.03);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px; padding: 10px 12px;
+  outline: none; transition: border-color 0.25s;
+}
+.admin-field textarea { resize: vertical; min-height: 70px; font-family: 'Outfit', sans-serif; }
+.admin-field input:focus, .admin-field select:focus, .admin-field textarea:focus { border-color: rgba(0,255,136,0.35); }
+.admin-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.admin-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+.img-drop {
+  border: 1px dashed var(--border);
+  background: rgba(0,255,136,0.02);
+  padding: 22px; text-align: center; cursor: pointer;
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  color: var(--muted); letter-spacing: 1px;
+  transition: all 0.25s; margin-bottom: 10px;
+}
+.img-drop:hover { border-color: rgba(0,255,136,0.35); color: var(--green); }
+.img-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.img-thumb {
+  width: 64px; height: 64px; position: relative;
+  border: 1px solid var(--border); overflow: hidden;
+  background: #060c12;
+}
+.img-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.img-thumb .rm {
+  position: absolute; top: 0; right: 0;
+  background: var(--red); color: #fff; font-size: 10px;
+  width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.badge-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge-toggle {
+  font-family: 'Space Mono', monospace; font-size: 10px;
+  letter-spacing: 1px; padding: 6px 12px; cursor: pointer;
+  border: 1px solid var(--border); color: var(--muted);
+  transition: all 0.2s; text-transform: uppercase;
+}
+.badge-toggle.active { color: var(--green); border-color: rgba(0,255,136,0.35); background: rgba(0,255,136,0.06); }
+
+.admin-submit {
+  width: 100%; margin-top: 4px;
+  background: linear-gradient(90deg, var(--green), var(--green2));
+  color: var(--bg); font-family: 'Space Mono', monospace;
+  font-weight: 700; font-size: 12px; letter-spacing: 2px;
+  text-transform: uppercase; padding: 14px;
+  border: none; cursor: pointer;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+}
+
+/* Live preview */
+.pdp-preview { background: var(--card); border: 1px solid var(--border); }
+.pdp-gallery { display: flex; gap: 10px; padding: 20px; border-bottom: 1px solid var(--border); }
+.pdp-thumbs { display: flex; flex-direction: column; gap: 8px; }
+.pdp-thumb {
+  width: 48px; height: 48px; border: 1px solid var(--border);
+  background: #060c12; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; overflow: hidden; cursor: pointer;
+}
+.pdp-thumb.active { border-color: var(--green); }
+.pdp-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pdp-main-img {
+  flex: 1; height: 220px; background: linear-gradient(135deg, #060c12, #0a1628);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 64px; overflow: hidden;
+}
+.pdp-main-img img { width: 100%; height: 100%; object-fit: cover; }
+.pdp-info { padding: 20px; }
+.pdp-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; margin-bottom: 6px; }
+.pdp-rating-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.pdp-rating-badge {
+  background: var(--green); color: var(--bg); font-weight: 800;
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  padding: 2px 8px; display: flex; align-items: center; gap: 4px;
+}
+.pdp-price-block { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.pdp-price { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 28px; color: var(--green); }
+.pdp-old { font-family: 'Space Mono', monospace; color: var(--muted); text-decoration: line-through; font-size: 13px; }
+.pdp-discount { color: var(--red); font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; }
+.pdp-desc-block { font-size: 13px; color: var(--muted); line-height: 1.7; margin: 14px 0; }
+.pdp-specs { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+.pdp-spec-row { display: flex; font-size: 12px; padding: 6px 0; border-bottom: 1px solid rgba(0,255,136,0.05); }
+.pdp-spec-row span:first-child { width: 110px; color: var(--muted); font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 1px; }
+.pdp-empty { text-align: center; padding: 50px 20px; color: var(--muted); font-family: 'Space Mono', monospace; font-size: 11px; line-height: 2; }
+
+.saved-products-list { margin-top: 24px; }
+.spl-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(0,255,136,0.06); }
+.spl-thumb { width: 44px; height: 44px; background: #060c12; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; flex-shrink: 0; }
+.spl-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.spl-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; flex: 1; }
+.spl-price { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--green); }
+.spl-edit, .spl-del { color: var(--muted); cursor: pointer; padding: 4px 8px; font-size: 14px; }
+.spl-edit:hover { color: var(--cyan); }
+.spl-del:hover { color: var(--red); }
+
+@media (max-width: 900px) {
+  .admin-layout { grid-template-columns: 1fr; }
+  .admin-body { padding: 16px 14px 60px; }
+  .admin-row3 { grid-template-columns: 1fr 1fr; }
+  .pdp-gallery { flex-direction: column; }
+  .pdp-thumbs { flex-direction: row; }
+  .admin-title { font-size: 13px; }
+  .admin-back, .admin-logout { font-size: 11px; padding: 7px 10px; }
+}
+@media (max-width: 480px) {
+  .admin-row3, .admin-row2 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<script src="store-data.js"></script>
+<div class="grid-bg"></div>
+
+<!-- LOGIN GATE -->
+<div class="lock-wrap" id="lockWrap">
+  <div class="lock-card">
+    <div class="lock-icon">🔒</div>
+    <div class="lock-title">OWNER ACCESS</div>
+    <div class="lock-sub">ENTER PASSWORD TO MANAGE PRODUCTS</div>
+    <input type="password" id="pwInput" placeholder="••••••••" maxlength="40" autocomplete="off">
+    <button class="lock-btn" onclick="checkPassword()">Unlock</button>
+    <div class="lock-error" id="pwError"></div>
+    <a href="index.html" class="lock-back">← Back to Store</a>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div class="admin-wrap" id="adminWrap">
+  <div class="admin-topbar">
+    <a href="index.html" class="admin-back">← Back to Store</a>
+    <div class="admin-title">⚙ Add / Manage Products</div>
+    <button class="admin-logout" onclick="logout()">Logout</button>
+  </div>
+  <div class="admin-body">
+    <div class="admin-layout">
+
+      <!-- FORM -->
+      <div class="admin-card">
+        <h3>Product Details</h3>
+        <div class="admin-field">
+          <label>Product Name</label>
+          <input type="text" id="apName" placeholder="e.g. Auto Reaction Plugin" oninput="updatePreview()">
+        </div>
+        <div class="admin-row2">
+          <div class="admin-field">
+            <label>Category</label>
+            <select id="apCat" onchange="updatePreview()">
+              <option value="premium">Premium Plans</option>
+              <option value="plugins">Plugins</option>
+              <option value="ai">AI Tools</option>
+              <option value="downloader">Downloader</option>
+              <option value="group">Group Tools</option>
+              <option value="games">Games & RPG</option>
+              <option value="economy">Economy</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label>Stock Status</label>
+            <select id="apStock" onchange="updatePreview()">
+              <option value="in">In Stock</option>
+              <option value="low">Only Few Left</option>
+              <option value="out">Out of Stock</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-field">
+          <label>Short Description (shown on product card)</label>
+          <textarea id="apDesc" placeholder="Short description..." oninput="updatePreview()"></textarea>
+        </div>
+        <div class="admin-field">
+          <label>Full Description (shown on product page)</label>
+          <textarea id="apFullDesc" placeholder="Detailed description for the product page... (optional, falls back to short description)" oninput="updatePreview()"></textarea>
+        </div>
+        <div class="admin-row3">
+          <div class="admin-field">
+            <label>Price (₹)</label>
+            <input type="number" id="apPrice" placeholder="99" oninput="updatePreview()">
+          </div>
+          <div class="admin-field">
+            <label>Old Price (₹)</label>
+            <input type="number" id="apOldPrice" placeholder="199" oninput="updatePreview()">
+          </div>
+          <div class="admin-field">
+            <label>Rating (0-5)</label>
+            <input type="number" id="apRating" placeholder="4.8" step="0.1" min="0" max="5" oninput="updatePreview()">
+          </div>
+        </div>
+        <div class="admin-field">
+          <label>Badges</label>
+          <div class="badge-toggles" id="apBadges">
+            <div class="badge-toggle" data-b="hot">Hot</div>
+            <div class="badge-toggle" data-b="new">New</div>
+            <div class="badge-toggle" data-b="sale">Sale</div>
+            <div class="badge-toggle" data-b="ltd">Limited</div>
+          </div>
+        </div>
+        <div class="admin-field">
+          <label>WhatsApp Number (with country code, optional)</label>
+          <input type="text" id="apWA" placeholder="919876543210">
+        </div>
+
+        <h3 style="margin-top:22px">Specifications (Product Page)</h3>
+        <div id="apSpecsList"></div>
+        <div style="font-family:'Space Mono',monospace;font-size:11px;color:var(--green);cursor:pointer;letter-spacing:1px;margin-top:6px" onclick="addSpecRow()">+ Add Specification</div>
+      </div>
+
+      <!-- IMAGES + PREVIEW -->
+      <div>
+        <div class="admin-card" style="margin-bottom:20px">
+          <h3>Product Screenshots</h3>
+          <div class="img-drop" onclick="document.getElementById('apImgInput').click()">
+            📷 Tap to upload product screenshots<br>(multiple images supported — first image is the main one)
+          </div>
+          <input type="file" id="apImgInput" accept="image/*" multiple style="display:none" onchange="handleImgUpload(event)">
+          <div class="img-thumbs" id="apImgThumbs"></div>
+        </div>
+
+        <div class="admin-card pdp-preview">
+          <h3>Live Preview — Product Page</h3>
+          <div id="pdpPreviewBody">
+            <div class="pdp-empty">Fill in product details to see a<br>Flipkart-style preview here.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="admin-submit" onclick="saveProduct()" id="apSubmitBtn">+ Add Product to Store</button>
+
+    <div class="saved-products-list" id="savedProductsList"></div>
+  </div>
+</div>
+
+<script>
+const ADMIN_PASSWORD = 'ourin123' // ← CHANGE THIS to your own password
+
+function checkPassword() {
+  const val = document.getElementById('pwInput').value
+  if (val === ADMIN_PASSWORD) {
+    sessionStorage.setItem('ourinAdminAuth', '1')
+    showAdmin()
+  } else {
+    document.getElementById('pwError').textContent = 'Incorrect password. Try again.'
+    document.getElementById('pwInput').value = ''
+  }
+}
+document.getElementById('pwInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkPassword()
+})
+function logout() {
+  sessionStorage.removeItem('ourinAdminAuth')
+  document.getElementById('adminWrap').classList.remove('show')
+  document.getElementById('lockWrap').style.display = 'flex'
+  document.getElementById('pwInput').value = ''
+}
+function showAdmin() {
+  document.getElementById('lockWrap').style.display = 'none'
+  document.getElementById('adminWrap').classList.add('show')
+  renderSavedProducts()
+  renderImgThumbs()
+  updatePreview()
+}
+if (sessionStorage.getItem('ourinAdminAuth') === '1') showAdmin()
+
+// ══════════════════════════════════
+// ── ADD PRODUCT LOGIC ──
+// ══════════════════════════════════
+let apImages = []
+let apActiveBadges = []
+let apSpecs = [{ k: 'Delivery', v: 'Instant via WhatsApp' }]
+let apEditId = null // if set, we're editing an existing custom product
+
+document.querySelectorAll('#apBadges .badge-toggle').forEach(b => {
+  b.addEventListener('click', () => {
+    b.classList.toggle('active')
+    const tag = b.dataset.b
+    if (apActiveBadges.includes(tag)) apActiveBadges = apActiveBadges.filter(x => x !== tag)
+    else apActiveBadges.push(tag)
+    updatePreview()
+  })
+})
+
+function handleImgUpload(e) {
+  const files = Array.from(e.target.files)
+  files.forEach(file => {
+    const reader = new FileReader()
+    reader.onload = ev => {
+      apImages.push(ev.target.result)
+      renderImgThumbs()
+      updatePreview()
+    }
+    reader.readAsDataURL(file)
+  })
+}
+function renderImgThumbs() {
+  const wrap = document.getElementById('apImgThumbs')
+  wrap.innerHTML = apImages.map((src, i) => `
+    <div class="img-thumb">
+      <img src="${src}">
+      <div class="rm" onclick="removeApImg(${i})">✕</div>
+    </div>
+  `).join('')
+}
+function removeApImg(i) {
+  apImages.splice(i, 1)
+  renderImgThumbs()
+  updatePreview()
+}
+
+// ── SPECS ──
+function renderSpecs() {
+  document.getElementById('apSpecsList').innerHTML = apSpecs.map((s, i) => `
+    <div class="admin-row2" style="margin-bottom:8px">
+      <input type="text" placeholder="Key (e.g. Validity)" value="${s.k}" oninput="apSpecs[${i}].k=this.value; updatePreview()">
+      <div style="display:flex;gap:6px">
+        <input type="text" placeholder="Value (e.g. 30 Days)" value="${s.v}" oninput="apSpecs[${i}].v=this.value; updatePreview()">
+        <div style="font-size:16px;color:var(--muted);cursor:pointer;padding:8px" onclick="removeSpec(${i})">✕</div>
+      </div>
+    </div>
+  `).join('')
+}
+function addSpecRow() {
+  apSpecs.push({ k: '', v: '' })
+  renderSpecs()
+}
+function removeSpec(i) {
+  apSpecs.splice(i, 1)
+  renderSpecs()
+  updatePreview()
+}
+renderSpecs()
+
+function getApData() {
+  return {
+    name: document.getElementById('apName').value.trim(),
+    cat: document.getElementById('apCat').value,
+    stock: document.getElementById('apStock').value,
+    desc: document.getElementById('apDesc').value.trim(),
+    fullDesc: document.getElementById('apFullDesc').value.trim(),
+    price: parseFloat(document.getElementById('apPrice').value) || 0,
+    oldPrice: parseFloat(document.getElementById('apOldPrice').value) || null,
+    rating: parseFloat(document.getElementById('apRating').value) || 0,
+    wa: document.getElementById('apWA').value.trim() || '',
+    images: apImages,
+    badges: apActiveBadges,
+    specs: apSpecs.filter(s => s.k.trim())
+  }
+}
+
+let apCachedPreviewData = null
+
+function updatePreview() {
+  const d = getApData()
+  const el = document.getElementById('pdpPreviewBody')
+  if (!d.name && d.images.length === 0) {
+    el.innerHTML = `<div class="pdp-empty">Fill in product details to see a<br>Flipkart-style preview here.</div>`
+    return
+  }
+  const discount = (d.oldPrice && d.price) ? Math.round((1 - d.price / d.oldPrice) * 100) : null
+  const mainImg = d.images[0]
+  const specsHtml = d.specs.length ? d.specs.map(s => `<div class="pdp-spec-row"><span>${s.k}</span><span>${s.v}</span></div>`).join('')
+    : `<div class="pdp-spec-row"><span>CATEGORY</span><span>${d.cat}</span></div>`
+
+  el.innerHTML = `
+    <div class="pdp-gallery">
+      <div class="pdp-thumbs">
+        ${d.images.map((src, i) => `<div class="pdp-thumb ${i===0?'active':''}" onclick="setMainImg(${i})"><img src="${src}"></div>`).join('')}
+        ${d.images.length === 0 ? `<div class="pdp-thumb">📦</div>` : ''}
+      </div>
+      <div class="pdp-main-img" id="pdpMainImg">
+        ${mainImg ? `<img src="${mainImg}">` : '📦'}
+      </div>
+    </div>
+    <div class="pdp-info">
+      <div class="pdp-name">${d.name || 'Product Name'}</div>
+      <div class="pdp-rating-row">
+        <span class="pdp-rating-badge">${d.rating || '0.0'} ★</span>
+        ${d.badges.map(b => `<span class="pbadge ${b}">${b.toUpperCase()}</span>`).join('')}
+      </div>
+      <div class="pdp-price-block">
+        <span class="pdp-price">₹${d.price || 0}</span>
+        ${d.oldPrice ? `<span class="pdp-old">₹${d.oldPrice}</span>` : ''}
+        ${discount ? `<span class="pdp-discount">${discount}% off</span>` : ''}
+      </div>
+      <div class="pdp-desc-block">${d.fullDesc || d.desc || 'Product description will appear here.'}</div>
+      <div class="pdp-specs">${specsHtml}</div>
+    </div>
+  `
+  apCachedPreviewData = d
+}
+function setMainImg(i) {
+  if (!apCachedPreviewData) return
+  document.querySelectorAll('.pdp-thumb').forEach((t,idx) => t.classList.toggle('active', idx===i))
+  document.getElementById('pdpMainImg').innerHTML = `<img src="${apCachedPreviewData.images[i]}">`
+}
+
+function saveProduct() {
+  const d = getApData()
+  if (!d.name || !d.price) {
+    alert('Please enter at least a product name and price.')
+    return
+  }
+  const list = loadCustomProducts()
+  const specsObj = {}
+  d.specs.forEach(s => { specsObj[s.k] = s.v })
+  if (!Object.keys(specsObj).length) specsObj['Category'] = d.cat, specsObj['Delivery'] = 'Instant via WhatsApp'
+
+  const productData = {
+    name: d.name,
+    cat: d.cat,
+    icon: d.images[0] ? '' : '📦',
+    img: d.images[0] || null,
+    images: d.images,
+    price: d.price,
+    oldPrice: d.oldPrice,
+    discount: d.oldPrice ? Math.round((1 - d.price / d.oldPrice) * 100) : null,
+    rating: d.rating || 4.5,
+    reviews: 0,
+    stock: d.stock,
+    desc: d.desc || d.fullDesc,
+    fullDesc: d.fullDesc || d.desc,
+    badges: d.badges,
+    tags: [],
+    wa: d.wa,
+    specs: specsObj
+  }
+
+  if (apEditId !== null) {
+    const idx = list.findIndex(p => p.id === apEditId)
+    if (idx !== -1) list[idx] = { ...list[idx], ...productData }
+  } else {
+    productData.id = Date.now() // unique id
+    list.push(productData)
+  }
+  saveCustomProducts(list)
+  renderSavedProducts()
+  resetForm()
+  alert(apEditId !== null ? 'Product updated!' : 'Product added! It now appears in the store.')
+  apEditId = null
+}
+
+function resetForm() {
+  document.getElementById('apName').value = ''
+  document.getElementById('apDesc').value = ''
+  document.getElementById('apFullDesc').value = ''
+  document.getElementById('apPrice').value = ''
+  document.getElementById('apOldPrice').value = ''
+  document.getElementById('apRating').value = ''
+  document.getElementById('apWA').value = ''
+  document.getElementById('apCat').value = 'premium'
+  document.getElementById('apStock').value = 'in'
+  apImages = []
+  apActiveBadges = []
+  apSpecs = [{ k: 'Delivery', v: 'Instant via WhatsApp' }]
+  document.querySelectorAll('#apBadges .badge-toggle').forEach(b => b.classList.remove('active'))
+  renderImgThumbs()
+  renderSpecs()
+  updatePreview()
+  document.getElementById('apSubmitBtn').textContent = '+ Add Product to Store'
+}
+
+function renderSavedProducts() {
+  const list = loadCustomProducts()
+  const wrap = document.getElementById('savedProductsList')
+  if (list.length === 0) {
+    wrap.innerHTML = ''
+    return
+  }
+  wrap.innerHTML = `<h3 style="font-family:'Syne',sans-serif;font-size:13px;color:var(--green);letter-spacing:1px;margin-bottom:10px;text-transform:uppercase">Your Added Products</h3>` +
+    list.map((p) => `
+      <div class="spl-item">
+        <div class="spl-thumb">${p.img ? `<img src="${p.img}">` : (p.icon || '📦')}</div>
+        <div class="spl-name">${p.name}</div>
+        <div class="spl-price">₹${p.price}</div>
+        <div class="spl-edit" onclick="editProduct(${p.id})">✎</div>
+        <div class="spl-del" onclick="deleteSavedProduct(${p.id})">🗑</div>
+      </div>
+    `).join('')
+}
+
+function editProduct(id) {
+  const list = loadCustomProducts()
+  const p = list.find(x => x.id === id)
+  if (!p) return
+  apEditId = id
+  document.getElementById('apName').value = p.name || ''
+  document.getElementById('apCat').value = p.cat || 'premium'
+  document.getElementById('apStock').value = p.stock || 'in'
+  document.getElementById('apDesc').value = p.desc || ''
+  document.getElementById('apFullDesc').value = p.fullDesc || ''
+  document.getElementById('apPrice').value = p.price || ''
+  document.getElementById('apOldPrice').value = p.oldPrice || ''
+  document.getElementById('apRating').value = p.rating || ''
+  document.getElementById('apWA').value = p.wa || ''
+  apImages = p.images && p.images.length ? [...p.images] : (p.img ? [p.img] : [])
+  apActiveBadges = p.badges ? [...p.badges] : []
+  document.querySelectorAll('#apBadges .badge-toggle').forEach(b => b.classList.toggle('active', apActiveBadges.includes(b.dataset.b)))
+  apSpecs = p.specs ? Object.entries(p.specs).map(([k,v]) => ({k,v})) : [{ k: 'Delivery', v: 'Instant via WhatsApp' }]
+  renderSpecs()
+  renderImgThumbs()
+  updatePreview()
+  document.getElementById('apSubmitBtn').textContent = '✓ Update Product'
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function deleteSavedProduct(id) {
+  const list = loadCustomProducts().filter(p => p.id !== id)
+  saveCustomProducts(list)
+  renderSavedProducts()
+  if (apEditId === id) { apEditId = null; resetForm() }
+}
+</script>
+</body>
+</html>
